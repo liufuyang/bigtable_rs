@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0](https://github.com/liufuyang/bigtable_rs/compare/v0.4.2...v0.5.0) - 2026-12-18
+
+### Added
+
+- Add managed client ([#162](https://github.com/liufuyang/bigtable_rs/pull/162))
+
+### Fixed
+
+- Fix CI with Rust 1.100 and the current prost-build ([#161](https://github.com/liufuyang/bigtable_rs/pull/161))
+
+### Other
+
+- *(deps)* [**breaking**] Update gcp_auth to 0.13 ([#165](https://github.com/liufuyang/bigtable_rs/pull/165))
+
 ## [0.4.2](https://github.com/liufuyang/bigtable_rs/compare/v0.4.1...v0.4.2) - 2026-09-30
 
 ### Added
