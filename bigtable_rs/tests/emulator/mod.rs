@@ -9,7 +9,6 @@
 
 #![cfg(feature = "integration_tests")]
 
-use bytes::Bytes;
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -323,9 +322,7 @@ async fn test_read_rows_with_filter_chain() {
                         filter: Some(Filter::FamilyNameRegexFilter("cf1".to_owned())),
                     },
                     RowFilter {
-                        filter: Some(Filter::ColumnQualifierRegexFilter(Bytes::from_static(
-                            b"c1",
-                        ))),
+                        filter: Some(Filter::ColumnQualifierRegexFilter(b"c1".to_vec().into())),
                     },
                 ],
             })),
