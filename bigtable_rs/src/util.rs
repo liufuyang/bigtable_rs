@@ -1,5 +1,5 @@
-use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::RowRange;
 use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::row_range::{EndKey, StartKey};
+use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::RowRange;
 
 use crate::bigtable::RowKey;
 

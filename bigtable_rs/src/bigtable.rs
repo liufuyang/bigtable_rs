@@ -98,26 +98,26 @@ use gcp_auth::TokenProvider;
 use log::info;
 use thiserror::Error;
 use tokio::net::UnixStream;
-use tonic::IntoRequest;
 use tonic::metadata::MetadataValue;
 use tonic::transport::Endpoint;
+use tonic::IntoRequest;
 use tonic::{
-    Response,
     codec::Streaming,
-    transport::{Channel, ClientTlsConfig, channel::Change},
+    transport::{channel::Change, Channel, ClientTlsConfig},
+    Response,
 };
 use tower::ServiceBuilder;
 
 use crate::auth_service::AuthSvc;
 use crate::bigtable::read_rows::{decode_read_rows_response, decode_read_rows_response_stream};
 use crate::google::bigtable::v2::{
-    CheckAndMutateRowRequest, CheckAndMutateRowResponse, ExecuteQueryRequest, ExecuteQueryResponse,
-    PrepareQueryRequest, PrepareQueryResponse, ProtoFormat, Type, Value, prepare_query_request,
-    r#type, value,
+    bigtable_client::BigtableClient, MutateRowRequest, MutateRowResponse, MutateRowsRequest,
+    MutateRowsResponse, ReadRowsRequest, RowSet, SampleRowKeysRequest, SampleRowKeysResponse,
 };
 use crate::google::bigtable::v2::{
-    MutateRowRequest, MutateRowResponse, MutateRowsRequest, MutateRowsResponse, ReadRowsRequest,
-    RowSet, SampleRowKeysRequest, SampleRowKeysResponse, bigtable_client::BigtableClient,
+    prepare_query_request, r#type, value, CheckAndMutateRowRequest, CheckAndMutateRowResponse,
+    ExecuteQueryRequest, ExecuteQueryResponse, PrepareQueryRequest, PrepareQueryResponse,
+    ProtoFormat, Type, Value,
 };
 use crate::transport::Transport;
 use crate::{root_ca_certificate, util::get_row_range_from_prefix};

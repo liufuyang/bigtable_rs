@@ -5,7 +5,7 @@ use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::mutation::SetCell
 use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::row_filter::Chain;
 use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::row_filter::Filter;
 use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::{
-    MutateRowRequest, Mutation, ReadRowsRequest, RowFilter, RowSet, mutation,
+    mutation, MutateRowRequest, Mutation, ReadRowsRequest, RowFilter, RowSet,
 };
 use log::info;
 use serde::{Deserialize, Serialize};
