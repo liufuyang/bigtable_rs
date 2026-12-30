@@ -38,13 +38,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let request = MutateRowRequest {
         table_name: bigtable.get_full_table_name(table_name),
-        row_key: key.clone().into_bytes(),
+        row_key: key.clone().into(),
         mutations: vec![Mutation {
             mutation: Some(mutation::Mutation::SetCell(SetCell {
                 family_name: "cf1".to_owned(),
-                column_qualifier: "c1".to_owned().into_bytes(),
+                column_qualifier: b"c1".to_vec().into(),
                 timestamp_micros: -1, // IMPORTANT: Don't leave it empty. Use -1 for current Bigtable server time.
-                value: "a new write value".to_owned().into_bytes(),
+                value: b"a new write value".to_vec().into(),
             })),
         }],
         ..MutateRowRequest::default()
@@ -59,7 +59,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         table_name: bigtable.get_full_table_name(table_name),
         rows_limit: 10,
         rows: Some(RowSet {
-            row_keys: vec![key.clone().into_bytes()],
+            row_keys: vec![key.clone().into()],
             row_ranges: vec![],
         }),
         filter: Some(RowFilter {
@@ -73,13 +73,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     // simply print results for example usage
     response.into_iter().for_each(|(key, data)| {
-        println!("------------\n{}", String::from_utf8(key.clone()).unwrap());
+        println!("------------\n{}", std::str::from_utf8(&key).unwrap());
         data.into_iter().for_each(|row_cell| {
             println!(
                 "    [{}:{}] \"{}\" @ {}",
                 row_cell.family_name,
-                String::from_utf8(row_cell.qualifier).unwrap(),
-                String::from_utf8(row_cell.value).unwrap(),
+                std::str::from_utf8(&row_cell.qualifier).unwrap(),
+                std::str::from_utf8(&row_cell.value).unwrap(),
                 row_cell.timestamp_micros
             )
         })

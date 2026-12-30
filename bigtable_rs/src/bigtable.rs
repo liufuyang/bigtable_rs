@@ -43,8 +43,8 @@
 //!         rows: Some(RowSet {
 //!             row_keys: vec![], // use this field to put keys for reading specific rows
 //!             row_ranges: vec![RowRange {
-//!                 start_key: Some(StartKey::StartKeyClosed(key_start.into_bytes())),
-//!                 end_key: Some(EndKey::EndKeyOpen(key_end.into_bytes())),
+//!                 start_key: Some(StartKey::StartKeyClosed(key_start.into_bytes().into())),
+//!                 end_key: Some(EndKey::EndKeyOpen(key_end.into_bytes().into())),
 //!             }],
 //!         }),
 //!         filter: Some(RowFilter {
@@ -54,7 +54,7 @@
 //!                         filter: Some(Filter::FamilyNameRegexFilter("cf1".to_owned())),
 //!                     },
 //!                     RowFilter {
-//!                         filter: Some(Filter::ColumnQualifierRegexFilter("c1".as_bytes().to_vec())),
+//!                         filter: Some(Filter::ColumnQualifierRegexFilter(b"c1".to_vec().into())),
 //!                     },
 //!                     RowFilter {
 //!                         filter: Some(Filter::CellsPerColumnLimitFilter(1)),
@@ -70,13 +70,13 @@
 //!
 //!     // simply print results for example usage
 //!     response.into_iter().for_each(|(key, data)| {
-//!         println!("------------\n{}", String::from_utf8(key.clone()).unwrap());
+//!         println!("------------\n{}", std::str::from_utf8(&key).unwrap());
 //!         data.into_iter().for_each(|row_cell| {
 //!             println!(
 //!                 "    [{}:{}] \"{}\" @ {}",
 //!                 row_cell.family_name,
-//!                 String::from_utf8(row_cell.qualifier).unwrap(),
-//!                 String::from_utf8(row_cell.value).unwrap(),
+//!                 std::str::from_utf8(&row_cell.qualifier).unwrap(),
+//!                 std::str::from_utf8(&row_cell.value).unwrap(),
 //!                 row_cell.timestamp_micros
 //!             )
 //!         })
@@ -91,6 +91,8 @@ use std::str::FromStr;
 use std::sync::Arc;
 use std::time::Duration;
 
+#[cfg(feature = "bytes")]
+use bytes::Bytes;
 use futures_util::Stream;
 use gcp_auth::TokenProvider;
 use log::info;
@@ -149,8 +151,18 @@ impl_routing_metadata!(MutateRowsRequest);
 impl_routing_metadata!(CheckAndMutateRowRequest);
 impl_routing_metadata!(SampleRowKeysRequest);
 
-/// An alias for Vec<u8> as row key
-type RowKey = Vec<u8>;
+/// An alias for the type of the row key
+#[cfg(feature = "bytes")]
+pub type RowKey = Bytes;
+#[cfg(feature = "vec-u8")]
+pub type RowKey = Vec<u8>;
+
+/// An alias for the type of the row value
+#[cfg(feature = "bytes")]
+pub type RowValue = Bytes;
+#[cfg(feature = "vec-u8")]
+pub type RowValue = Vec<u8>;
+
 /// A convenient Result type
 type Result<T> = std::result::Result<T, Error>;
 
@@ -158,8 +170,8 @@ type Result<T> = std::result::Result<T, Error>;
 #[derive(Debug)]
 pub struct RowCell {
     pub family_name: String,
-    pub qualifier: Vec<u8>,
-    pub value: Vec<u8>,
+    pub qualifier: RowKey,
+    pub value: RowValue,
     pub timestamp_micros: i64,
     pub labels: Vec<String>,
 }
@@ -251,7 +263,7 @@ fn infer_value_type(name: &str, v: &Value) -> Result<Type> {
         Some(value::Kind::IntValue(_)) => {
             return Err(Error::InvalidArgument(format!(
                 "param '{name}': cannot infer int type; set Value.r#type to Int32 or Int64 explicitly"
-            )))
+            )));
         }
         Some(value::Kind::BoolValue(_)) => r#type::Kind::BoolType(r#type::Bool::default()),
         Some(value::Kind::TimestampValue(_)) => {
@@ -261,22 +273,22 @@ fn infer_value_type(name: &str, v: &Value) -> Result<Type> {
         Some(value::Kind::FloatValue(_)) => {
             return Err(Error::InvalidArgument(format!(
                 "param '{name}': cannot infer float type; set Value.r#type to Float32 or Float64 explicitly"
-            )))
+            )));
         }
         Some(value::Kind::ArrayValue(_)) => {
             return Err(Error::InvalidArgument(format!(
                 "param '{name}': cannot infer array element type; set Value.r#type explicitly"
-            )))
+            )));
         }
         Some(value::Kind::RawValue(_)) | Some(value::Kind::RawTimestampMicros(_)) => {
             return Err(Error::InvalidArgument(format!(
                 "param '{name}': raw values cannot be used as query parameters; use BytesValue or TimestampValue"
-            )))
+            )));
         }
         None => {
             return Err(Error::InvalidArgument(format!(
                 "param '{name}': NULL value requires an explicit Value.r#type"
-            )))
+            )));
         }
     };
     Ok(Type { kind: Some(kind) })
@@ -617,7 +629,7 @@ impl BigTable {
     pub async fn read_rows_with_prefix(
         &mut self,
         mut request: ReadRowsRequest,
-        prefix: Vec<u8>,
+        prefix: impl Into<RowKey>,
     ) -> Result<Vec<(RowKey, Vec<RowCell>)>> {
         let row_range = get_row_range_from_prefix(prefix);
         request.rows = Some(RowSet {
@@ -645,7 +657,7 @@ impl BigTable {
     pub async fn stream_rows_with_prefix(
         &mut self,
         mut request: ReadRowsRequest,
-        prefix: Vec<u8>,
+        prefix: impl Into<RowKey>,
     ) -> Result<impl Stream<Item = Result<(RowKey, Vec<RowCell>)>>> {
         let row_range = get_row_range_from_prefix(prefix);
         request.rows = Some(RowSet {

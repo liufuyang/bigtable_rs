@@ -42,7 +42,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
                         filter: Some(Filter::FamilyNameRegexFilter("cf1".to_owned())),
                     },
                     RowFilter {
-                        filter: Some(Filter::ColumnQualifierRegexFilter("c1".as_bytes().to_vec())),
+                        filter: Some(Filter::ColumnQualifierRegexFilter(b"c1".to_vec().into())),
                     },
                     RowFilter {
                         filter: Some(Filter::CellsPerColumnLimitFilter(2)),
@@ -60,13 +60,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     // simply print results for example usage
     response.into_iter().for_each(|(key, data)| {
-        println!("------------\n{}", String::from_utf8(key.clone()).unwrap());
+        println!("------------\n{}", std::str::from_utf8(&key).unwrap());
         data.into_iter().for_each(|row_cell| {
             println!(
                 "    [{}:{}] \"{}\" @ {}",
                 row_cell.family_name,
-                String::from_utf8(row_cell.qualifier).unwrap(),
-                String::from_utf8(row_cell.value).unwrap(),
+                std::str::from_utf8(&row_cell.qualifier).unwrap(),
+                std::str::from_utf8(&row_cell.value).unwrap(),
                 row_cell.timestamp_micros
             )
         })
