@@ -1,4 +1,3 @@
-use bytes::Bytes;
 use std::time::Duration;
 
 use bigtable_rs::bigtable::{BigTable, BigTableConnection};
@@ -6,7 +5,7 @@ use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::mutation::SetCell
 use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::row_filter::Chain;
 use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::row_filter::Filter;
 use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::{
-    mutation, MutateRowRequest, Mutation, ReadRowsRequest, RowFilter, RowSet,
+    MutateRowRequest, Mutation, ReadRowsRequest, RowFilter, RowSet, mutation,
 };
 use log::info;
 use serde::{Deserialize, Serialize};
@@ -76,7 +75,7 @@ async fn post_handler(
         mutations: vec![Mutation {
             mutation: Some(mutation::Mutation::SetCell(SetCell {
                 family_name: FAMILY_NAME.to_owned(),
-                column_qualifier: Bytes::from_static(QUALIFIER_NAME.as_bytes()),
+                column_qualifier: QUALIFIER_NAME.as_bytes().into(),
                 timestamp_micros: -1, // IMPORTANT: Don't leave it empty. Use -1 for current Bigtable server time.
                 value: value.value.into(),
             })),
@@ -113,9 +112,9 @@ async fn get_handler(key: String, mut bigtable: BigTable) -> Result<Box<dyn Repl
                         filter: Some(Filter::FamilyNameRegexFilter(FAMILY_NAME.to_owned())),
                     },
                     RowFilter {
-                        filter: Some(Filter::ColumnQualifierRegexFilter(Bytes::from_static(
-                            QUALIFIER_NAME.as_bytes(),
-                        ))),
+                        filter: Some(Filter::ColumnQualifierRegexFilter(
+                            QUALIFIER_NAME.as_bytes().into(),
+                        )),
                     },
                     RowFilter {
                         filter: Some(Filter::CellsPerColumnLimitFilter(1)),
@@ -133,7 +132,7 @@ async fn get_handler(key: String, mut bigtable: BigTable) -> Result<Box<dyn Repl
             return Ok(Box::new(with_status(
                 Response::new(format!("{:?}", error)),
                 StatusCode::BAD_REQUEST,
-            )))
+            )));
         }
     };
 

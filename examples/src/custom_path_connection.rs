@@ -1,4 +1,3 @@
-use bytes::Bytes;
 use std::error::Error;
 use std::sync::Arc;
 use std::time::Duration;
@@ -43,9 +42,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
         mutations: vec![Mutation {
             mutation: Some(mutation::Mutation::SetCell(SetCell {
                 family_name: "cf1".to_owned(),
-                column_qualifier: Bytes::from_static(b"c1"),
+                column_qualifier: b"c1".to_vec().into(),
                 timestamp_micros: -1, // IMPORTANT: Don't leave it empty. Use -1 for current Bigtable server time.
-                value: Bytes::from_static(b"a new write value"),
+                value: b"a new write value".to_vec().into(),
             })),
         }],
         ..MutateRowRequest::default()

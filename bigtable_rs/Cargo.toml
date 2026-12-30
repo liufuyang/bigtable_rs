@@ -12,7 +12,7 @@ readme = "../README.md"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-googleapis-tonic-google-bigtable-v2 = { version = "0.39.0", default-features = false, features = ["bytes", "hash-map"] }
+googleapis-tonic-google-bigtable-v2 = { version = "0.39.0", default-features = false, features = ["hash-map"] }
 # tonic, prost, and prost-types are need for build generated rs files
 http = "1.1.0"
 hyper-util = { version = "0.1.7", features = ["tokio"] }
@@ -29,20 +29,23 @@ thiserror = "2.0.3"
 urlencoding = "2.1.3"
 
 [features]
-default = ["gcp-auth-aws-lc-rs", "tonic-tls-aws-lc"]
+default = ["vec-u8", "gcp-auth-aws-lc-rs", "tonic-tls-aws-lc"]
 # allows choosing the gcp_auth crypto provider
 gcp-auth-aws-lc-rs = ["gcp_auth/aws-lc-rs"]
 gcp-auth-ring = ["gcp_auth/ring"]
 # allows choosing between tonic/tls-*
 tonic-tls-aws-lc = ["tonic/tls-aws-lc"]
 tonic-tls-ring = ["tonic/tls-ring"]
+# allows choosing between vec-u8 or bytes representation
+bytes = ["googleapis-tonic-google-bigtable-v2/bytes", "googleapis-tonic-google-bigtable-admin-v2/bytes"]
+vec-u8 = ["googleapis-tonic-google-bigtable-v2/vec-u8", "googleapis-tonic-google-bigtable-admin-v2/vec-u8"]
 # for integration tests
 integration_tests = []
 
 
 [dev-dependencies]
-googleapis-tonic-google-bigtable-v2 = { version = "0.39.0", default-features = false, features = ["bytes", "hash-map"] }
-googleapis-tonic-google-bigtable-admin-v2 = { version = "0.45.0", default-features = false, features = ["bytes", "hash-map"] }
+googleapis-tonic-google-bigtable-v2 = { version = "0.39.0", default-features = false, features = ["hash-map"] }
+googleapis-tonic-google-bigtable-admin-v2 = { version = "0.45.0", default-features = false, features = ["hash-map"] }
 env_logger = "0.11.1"
 futures-util = "0.3.31"
 prost = "0.14.1"

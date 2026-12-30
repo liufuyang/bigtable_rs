@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
-use bytes::{Bytes, BytesMut};
+use bytes::BytesMut;
 
 use futures_util::stream::iter;
 use futures_util::{Stream, StreamExt};
@@ -9,9 +9,9 @@ use log::trace;
 use tonic::Streaming;
 
 use crate::bigtable::{Error, Result, RowCell, RowKey};
-use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::read_rows_response::cell_chunk::RowStatus;
-use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::read_rows_response::CellChunk;
 use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::ReadRowsResponse;
+use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::read_rows_response::CellChunk;
+use googleapis_tonic_google_bigtable_v2::google::bigtable::v2::read_rows_response::cell_chunk::RowStatus;
 
 /// As each `CellChunk` could be only part of a cell, this method reorganize multiple `CellChunk`
 /// from multiple `ReadRowsResponse` into a `Vec<(RowKey, Vec<RowCell>)>`.
@@ -72,7 +72,7 @@ pub fn decode_read_rows_response_to_vec(
     let mut committed_row_cell_count = 0usize;
     let mut start_new_row = false; // Marker for starting a new row. A commit will set this as false
 
-    let mut key_set: HashSet<Bytes> = HashSet::new();
+    let mut key_set: HashSet<RowKey> = HashSet::new();
     let mut chunk_value_is_empty: bool;
 
     if chunks.is_empty() {
@@ -126,7 +126,7 @@ pub fn decode_read_rows_response_to_vec(
             cell_value = BytesMut::with_capacity(chunk.value_size as usize);
             // when a new cell with the same qualifier starts, we need to reuse the old cell_name and cell_family_name
             cell_family_name = chunk.family_name.or(cell_family_name);
-            cell_name = chunk.qualifier.map(Bytes::from).or(cell_name);
+            cell_name = chunk.qualifier.map(Into::into).or(cell_name);
             cell_timestamp = chunk.timestamp_micros;
             cell_labels = chunk.labels;
             start_new_cell = false;
@@ -136,15 +136,16 @@ pub fn decode_read_rows_response_to_vec(
 
         // last chunk for the cell?
         if chunk.value_size == 0 {
-            // A cell that fits in one chunk keeps the received buffer without copying
-            let value = if cell_value.is_empty() {
-                chunk.value
-            } else {
-                cell_value.extend_from_slice(&chunk.value);
-                std::mem::take(&mut cell_value).freeze()
-            };
             // Close up the cell
             if cell_name.is_some() {
+                // A cell that fits in one chunk keeps the received buffer without copying
+                let value = if cell_value.is_empty() {
+                    chunk.value
+                } else {
+                    cell_value.extend_from_slice(&chunk.value);
+                    std::mem::take(&mut cell_value).freeze().into()
+                };
+
                 let row_cell = RowCell {
                     family_name: cell_family_name.clone().unwrap_or("".to_owned()),
                     qualifier: cell_name.clone().unwrap(), // checked above

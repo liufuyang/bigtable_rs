@@ -1,4 +1,3 @@
-use bytes::Bytes;
 use std::error::Error;
 use std::time::Duration;
 
@@ -54,9 +53,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
                         filter: Some(Filter::FamilyNameRegexFilter("cf1".to_owned())),
                     },
                     RowFilter {
-                        filter: Some(Filter::ColumnQualifierRegexFilter(Bytes::from_static(
-                            b"c1",
-                        ))),
+                        filter: Some(Filter::ColumnQualifierRegexFilter(b"c1".to_vec().into())),
                     },
                     RowFilter {
                         filter: Some(Filter::CellsPerColumnLimitFilter(1)),
